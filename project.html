@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cryptographic Match Game</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background: #f4f4f4;
+        }
+
+        h2 {
+            margin-top: 20px;
+        }
+
+        #moves {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 120px);
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .card {
+            width: 120px;
+            height: 80px;
+            background: #2196f3;
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+            user-select: none;
+        }
+
+        .flipped,
+        .matched {
+            background: #4caf50;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Cryptographic Text Match Game</h2>
+<div id="moves">Moves: 0</div>
+
+<div class="game-board" id="board"></div>
+
+<script>
+const pairs = [
+    ["HELLO", "KHOOR"],
+    ["WORLD", "ZRUOG"],
+    ["CODE", "FRGH"],
+    ["GAME", "JDPH"]
+];
+
+// Caesar Cipher Decoder
+function decrypt(text, shift = 3) {
+    return text.split('').map(char => {
+        return String.fromCharCode(char.charCodeAt(0) - shift);
+    }).join('');
+}
+
+let cardsData = [];
+
+pairs.forEach(pair => {
+    cardsData.push({
+        text: pair[0],
+        value: pair[0]
+    });
+
+    cardsData.push({
+        text: pair[1],
+        value: pair[0]
+    });
+});
+
+// Shuffle
+cardsData.sort(() => Math.random() - 0.5);
+
+const board = document.getElementById("board");
+let flippedCards = [];
+let moves = 0;
+
+cardsData.forEach((cardData, index) => {
+    const card = document.createElement("div");
+    card.classList.add("card");
+    card.dataset.value = cardData.value;
+    card.dataset.index = index;
+    card.textContent = "?";
+
+    card.addEventListener("click", () => flipCard(card, cardData.text));
+
+    board.appendChild(card);
+});
+
+function flipCard(card, text) {
+    if (
+        card.classList.contains("flipped") ||
+        card.classList.contains("matched") ||
+        flippedCards.length === 2
+    ) {
+        return;
+    }
+
+    card.textContent = text;
+    card.classList.add("flipped");
+    flippedCards.push(card);
+
+    if (flippedCards.length === 2) {
+        moves++;
+        document.getElementById("moves").textContent =
+            "Moves: " + moves;
+
+        validateMatch();
+    }
+}
+
+function validateMatch() {
+    const [card1, card2] = flippedCards;
+
+    if (card1.dataset.value === card2.dataset.value) {
+        card1.classList.add("matched");
+        card2.classList.add("matched");
+        flippedCards = [];
+
+        checkWin();
+    } else {
+        setTimeout(() => {
+            card1.textContent = "?";
+            card2.textContent = "?";
+
+            card1.classList.remove("flipped");
+            card2.classList.remove("flipped");
+
+            flippedCards = [];
+        }, 1000);
+    }
+}
+
+function checkWin() {
+    const matchedCards =
+        document.querySelectorAll(".matched").length;
+
+    if (matchedCards === cardsData.length) {
+        setTimeout(() => {
+            alert("You won in " + moves + " moves!");
+        }, 300);
+    }
+}
+</script>
+
+</body>
+</html>
